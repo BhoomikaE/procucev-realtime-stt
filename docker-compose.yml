@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_password
+      POSTGRES_DB: procucev_stt
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://postgres:postgres_password@postgres:5432/procucev_stt
+      WHISPER_MODEL: Xenova/whisper-base
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes:
+      - model_cache:/app/data/models-cache
+
+volumes:
+  pgdata:
+  model_cache:
